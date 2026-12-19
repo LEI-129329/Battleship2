@@ -42,6 +42,8 @@ public class BattleshipGraphicalView {
                 isJavaFXStarted = true;
             } catch (IllegalStateException e) {
                 // Ignora se já estiver iniciado
+            } catch (UnsupportedOperationException e) {
+                return;
             }
         }
 
