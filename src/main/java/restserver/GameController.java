@@ -205,6 +205,10 @@ public class GameController {
 	//função de teste para impressão PDF qur força a vitória ao jogador
 	@PostMapping("/game/{gameId}/win")
 	public ResponseEntity<?> forceWin(@PathVariable("gameId") String gameId) {
+		if (gameId == null || !gameId.matches("[A-Za-z0-9_-]+")) {
+			return error(HttpStatus.BAD_REQUEST, "Invalid gameId format");
+		}
+
 		GameSession session = registry.getSession(gameId);
 		if (session == null) {
 			return error(HttpStatus.NOT_FOUND, "Game not found: " + gameId);
