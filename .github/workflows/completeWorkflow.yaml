@@ -9,6 +9,8 @@ jobs:
   ci-cd:
     name: Complete CI/CD Pipeline - 113044
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       # 1. Checkout do código
@@ -59,11 +61,29 @@ jobs:
           tags: lei101283/battleship-game:latest
 
       # 8. Atualizar a documentação no GitHub Pages
+      - name: Preserve custom documentation landing page
+        run: git show origin/main:docs/index.html > "$RUNNER_TEMP/custom-docs-index.html"
+
+      - name: Back up existing documentation files
+        run: cp -a docs "$RUNNER_TEMP/docs-backup"
+
       - name: Generate Maven Site and Javadoc
         run: mvn site javadoc:javadoc
 
-      - name: Deploy documentation to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./docs
+      - name: Preserve existing documentation files
+        run: |
+          cp -an "$RUNNER_TEMP/docs-backup/." docs/
+          cp "$RUNNER_TEMP/custom-docs-index.html" docs/index.html
+
+      - name: Commit and push documentation to main
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git add -- docs/
+          if git diff --cached --quiet -- docs/; then
+            echo "No documentation changes to publish."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "docs: update generated documentation [skip ci]" -- docs/
+          git push origin HEAD:main
