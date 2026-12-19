@@ -11,6 +11,7 @@ RUN mvn dependency:go-offline -q
 
 # Copy source and build the fat JAR (skipping tests for the image build)
 COPY src ./src
+COPY checkstyle ./checkstyle
 RUN mvn clean package -DskipTests -q
 
 # ── Stage 2: Run ──────────────────────────────────────────────────────────────
